@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ngirit — Budgeting Coach</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['"Plus Jakarta Sans"', 'sans-serif'] },
+          colors: {
+            pink:  { 50:'#fff0f5', 100:'#ffe0ec', 200:'#ffc2d7', 300:'#ff99bb', 400:'#ff6699', 500:'#f43f6e', 600:'#e11d5b', 700:'#be1a4d' },
+            rose:  { 50:'#fff5f7', 100:'#ffe4ea' },
+            sage:  { 50:'#f2faf4', 100:'#dcf5e3', 200:'#b8e8c4', 300:'#85d49a', 400:'#52bf6e', 500:'#2da84e', 600:'#1e8c3a', 700:'#17702e' },
+            cream: { DEFAULT:'#fffaf8' }
+          }
+        }
+      }
+    }
+  </script>
+</head>
+<body class="bg-cream font-sans text-gray-800 min-h-screen">
+
+  <!-- ===== HEADER ===== -->
+  <header class="header-gradient shadow-sm sticky top-0 z-50">
+    <div class="max-w-5xl mx-auto px-4 py-3 flex items-center justify-between">
+      <div class="flex items-center gap-2">
+        <span class="text-2xl">🌸</span>
+        <div>
+          <h1 class="text-xl font-extrabold text-pink-700 leading-none">Ngirit</h1>
+          <p class="text-xs text-pink-400 font-medium">Personal Budgeting Coach</p>
+        </div>
+      </div>
+      <button id="btnReset" class="btn-ghost text-xs px-3 py-1.5 rounded-lg text-pink-500 border border-pink-200 hover:bg-pink-50 transition">
+        🔄 Reset Data
+      </button>
+    </div>
+  </header>
+
+  <main class="max-w-5xl mx-auto px-4 py-6 space-y-6">
+
+    <!-- ===== INCOME SETUP ===== -->
+    <section class="card" id="incomeSection">
+      <div class="card-header">
+        <span class="card-icon">💰</span>
+        <h2 class="card-title">Pendapatan Bulanan</h2>
+      </div>
+      <div class="card-body">
+        <p class="text-sm text-gray-500 mb-4">Masukkan total pendapatan bersih kamu bulan ini.</p>
+        <div class="flex flex-col sm:flex-row gap-3">
+          <div class="relative flex-1">
+            <span class="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 font-semibold text-sm">Rp</span>
+            <input id="incomeInput" type="text" inputmode="numeric" placeholder="contoh: 5.000.000"
+              class="input-field pl-10 w-full" autocomplete="off" />
+          </div>
+          <button id="btnSetIncome" class="btn-primary whitespace-nowrap">Tetapkan Pendapatan</button>
+        </div>
+        <div id="incomeDisplay" class="hidden mt-4 p-3 bg-sage-50 border border-sage-200 rounded-xl flex items-center gap-3">
+          <span class="text-2xl">✅</span>
+          <div>
+            <p class="text-xs text-sage-600 font-medium">Pendapatan ditetapkan</p>
+            <p id="incomeDisplayValue" class="text-lg font-bold text-sage-700"></p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== BUDGET ALLOCATION ===== -->
+    <section class="card hidden" id="allocationSection">
+      <div class="card-header">
+        <span class="card-icon">📊</span>
+        <h2 class="card-title">Alokasi Anggaran <span class="badge-pill ml-2">50:30:20</span></h2>
+      </div>
+      <div class="card-body">
+        <p class="text-sm text-gray-500 mb-5">Sesuaikan persentase setiap kategori. Total harus 100%.</p>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-5" id="allocationGrid">
+
+          <!-- Kebutuhan -->
+          <div class="alloc-card alloc-needs">
+            <div class="alloc-header">
+              <span class="alloc-emoji">🏠</span>
+              <div>
+                <h3 class="font-bold text-gray-700">Kebutuhan</h3>
+                <p class="text-xs text-gray-400">Kebutuhan pokok hidup</p>
+              </div>
+            </div>
+            <div class="alloc-pct-row">
+              <input id="pctNeeds" type="range" min="10" max="80" value="50" class="range-slider range-needs" />
+              <span class="alloc-pct-badge pct-needs-badge" id="pctNeedsVal">50%</span>
+            </div>
+            <p class="alloc-amount text-needs" id="amtNeeds">Rp 0</p>
+          </div>
+
+          <!-- Keinginan -->
+          <div class="alloc-card alloc-wants">
+            <div class="alloc-header">
+              <span class="alloc-emoji">🛍️</span>
+              <div>
+                <h3 class="font-bold text-gray-700">Keinginan</h3>
+                <p class="text-xs text-gray-400">Hiburan & gaya hidup</p>
+              </div>
+            </div>
+            <div class="alloc-pct-row">
+              <input id="pctWants" type="range" min="10" max="80" value="30" class="range-slider range-wants" />
+              <span class="alloc-pct-badge pct-wants-badge" id="pctWantsVal">30%</span>
+            </div>
+            <p class="alloc-amount text-wants" id="amtWants">Rp 0</p>
+          </div>
+
+          <!-- Tabungan -->
+          <div class="alloc-card alloc-savings">
+            <div class="alloc-header">
+              <span class="alloc-emoji">🏦</span>
+              <div>
+                <h3 class="font-bold text-gray-700">Tabungan</h3>
+                <p class="text-xs text-gray-400">Investasi & dana darurat</p>
+              </div>
+            </div>
+            <div class="alloc-pct-row">
+              <input id="pctSavings" type="range" min="10" max="80" value="20" class="range-slider range-savings" />
+              <span class="alloc-pct-badge pct-savings-badge" id="pctSavingsVal">20%</span>
+            </div>
+            <p class="alloc-amount text-savings" id="amtSavings">Rp 0</p>
+          </div>
+
+        </div>
+
+        <!-- Total warning -->
+        <div id="pctWarning" class="hidden mt-4 p-3 bg-red-50 border border-red-200 rounded-xl text-sm text-red-600 flex items-center gap-2">
+          ⚠️ Total persentase harus 100%. Saat ini: <span id="pctTotal" class="font-bold"></span>%
+        </div>
+
+        <button id="btnConfirmAlloc" class="btn-primary mt-5 w-full sm:w-auto">Konfirmasi Alokasi ✨</button>
+      </div>
+    </section>
+
+    <!-- ===== CATEGORY CARDS ===== -->
+    <section class="hidden" id="categorySection">
+      <h2 class="section-title mb-4">📋 Ringkasan Kategori</h2>
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-4" id="categoryCards">
+
+        <div class="cat-card cat-needs" id="cardNeeds">
+          <div class="cat-top">
+            <span class="cat-emoji">🏠</span>
+            <h3 class="cat-name">Kebutuhan</h3>
+          </div>
+          <div class="cat-row"><span class="cat-label">Anggaran</span><span class="cat-val" id="catBudgetNeeds">Rp 0</span></div>
+          <div class="cat-row"><span class="cat-label">Terpakai</span><span class="cat-val text-pink-500" id="catSpentNeeds">Rp 0</span></div>
+          <div class="cat-row border-t border-dashed border-gray-200 pt-2 mt-1"><span class="cat-label font-semibold">Sisa</span><span class="cat-val font-bold text-sage-600" id="catRemNeeds">Rp 0</span></div>
+          <div class="progress-bar mt-3"><div class="progress-fill fill-needs" id="progNeeds" style="width:0%"></div></div>
+          <p class="text-right text-xs text-gray-400 mt-1" id="progNeedsPct">0%</p>
+        </div>
+
+        <div class="cat-card cat-wants" id="cardWants">
+          <div class="cat-top">
+            <span class="cat-emoji">🛍️</span>
+            <h3 class="cat-name">Keinginan</h3>
+          </div>
+          <div class="cat-row"><span class="cat-label">Anggaran</span><span class="cat-val" id="catBudgetWants">Rp 0</span></div>
+          <div class="cat-row"><span class="cat-label">Terpakai</span><span class="cat-val text-pink-500" id="catSpentWants">Rp 0</span></div>
+          <div class="cat-row border-t border-dashed border-gray-200 pt-2 mt-1"><span class="cat-label font-semibold">Sisa</span><span class="cat-val font-bold text-sage-600" id="catRemWants">Rp 0</span></div>
+          <div class="progress-bar mt-3"><div class="progress-fill fill-wants" id="progWants" style="width:0%"></div></div>
+          <p class="text-right text-xs text-gray-400 mt-1" id="progWantsPct">0%</p>
+        </div>
+
+        <div class="cat-card cat-savings" id="cardSavings">
+          <div class="cat-top">
+            <span class="cat-emoji">🏦</span>
+            <h3 class="cat-name">Tabungan</h3>
+          </div>
+          <div class="cat-row"><span class="cat-label">Anggaran</span><span class="cat-val" id="catBudgetSavings">Rp 0</span></div>
+          <div class="cat-row"><span class="cat-label">Terpakai</span><span class="cat-val text-pink-500" id="catSpentSavings">Rp 0</span></div>
+          <div class="cat-row border-t border-dashed border-gray-200 pt-2 mt-1"><span class="cat-label font-semibold">Sisa</span><span class="cat-val font-bold text-sage-600" id="catRemSavings">Rp 0</span></div>
+          <div class="progress-bar mt-3"><div class="progress-fill fill-savings" id="progSavings" style="width:0%"></div></div>
+          <p class="text-right text-xs text-gray-400 mt-1" id="progSavingsPct">0%</p>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ===== SPENDING FORM + LIST ===== -->
+    <section class="card hidden" id="spendingSection">
+      <div class="card-header">
+        <span class="card-icon">✏️</span>
+        <h2 class="card-title">Catat Pengeluaran</h2>
+      </div>
+      <div class="card-body">
+
+        <!-- Form -->
+        <div class="grid grid-cols-1 sm:grid-cols-4 gap-3 mb-6">
+          <input id="spendDesc" type="text" placeholder="Keterangan (cth: Makan siang)" class="input-field sm:col-span-2" />
+          <div class="relative">
+            <span class="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 text-sm font-semibold">Rp</span>
+            <input id="spendAmt" type="text" inputmode="numeric" placeholder="contoh: 50.000" class="input-field pl-10 w-full" autocomplete="off" />
+          </div>
+          <select id="spendCat" class="input-field">
+            <option value="needs">🏠 Kebutuhan</option>
+            <option value="wants">🛍️ Keinginan</option>
+            <option value="savings">🏦 Tabungan</option>
+          </select>
+        </div>
+        <!-- Action toolbar -->
+        <div class="spend-toolbar">
+          <button id="btnAddSpend" class="btn-primary">+ Tambah Pengeluaran</button>
+          <div class="spend-toolbar-right">
+            <button id="btnExportCSV" class="btn-outline-sage" title="Unduh semua transaksi sebagai CSV">
+              📥 Export CSV
+            </button>
+            <button id="btnImportCSV" class="btn-outline-pink" title="Muat transaksi dari file CSV">
+              📤 Import CSV
+            </button>
+            <!-- Hidden file picker triggered by Import button -->
+            <input id="csvFileInput" type="file" accept=".csv,text/csv" class="hidden" />
+          </div>
+        </div>
+
+        <!-- Spending List -->
+        <div id="spendList" class="mt-6 space-y-2">
+          <p id="emptySpend" class="text-center text-gray-400 text-sm py-6">Belum ada pengeluaran tercatat. 🌸</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== CHARTS ===== -->
+    <section class="hidden" id="chartsSection">
+      <h2 class="section-title mb-4">📈 Visualisasi Anggaran</h2>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+
+        <div class="card">
+          <div class="card-header"><span class="card-icon">🍩</span><h3 class="card-title text-base">Distribusi Anggaran</h3></div>
+          <div class="card-body flex items-center justify-center">
+            <div class="chart-container"><canvas id="chartDoughnut"></canvas></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header"><span class="card-icon">📊</span><h3 class="card-title text-base">Anggaran vs Terpakai</h3></div>
+          <div class="card-body flex items-center justify-center">
+            <div class="chart-container"><canvas id="chartBar"></canvas></div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ===== OVERALL SUMMARY ===== -->
+    <section class="hidden" id="summarySection">
+      <h2 class="section-title mb-4">💡 Ringkasan Keuangan</h2>
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-4">
+        <div class="summary-card">
+          <p class="summary-label">Total Pendapatan</p>
+          <p class="summary-val text-gray-800" id="sumIncome">Rp 0</p>
+        </div>
+        <div class="summary-card">
+          <p class="summary-label">Total Terpakai</p>
+          <p class="summary-val text-pink-500" id="sumSpent">Rp 0</p>
+        </div>
+        <div class="summary-card">
+          <p class="summary-label">Sisa Anggaran</p>
+          <p class="summary-val text-sage-600" id="sumRem">Rp 0</p>
+        </div>
+        <div class="summary-card">
+          <p class="summary-label">% Terpakai</p>
+          <p class="summary-val" id="sumPct">0%</p>
+        </div>
+      </div>
+      <!-- Coach tip -->
+      <div class="tip-box mt-5" id="coachTip">
+        <span class="text-xl">🌸</span>
+        <p id="coachTipText" class="text-sm text-pink-700 font-medium"></p>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ===== TOAST NOTIFICATION ===== -->
+  <div id="toastNotif" class="toast hidden" role="status" aria-live="polite"></div>
+
+  <!-- ===== FOOTER ===== -->
+  <footer class="text-center text-xs text-gray-400 py-8 border-t border-pink-100 mt-8">
+    Dibuat dengan ❤️ oleh <strong class="text-pink-400">Ngirit</strong> — Atur keuanganmu dengan bijak!
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>
